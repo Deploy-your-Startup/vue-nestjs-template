@@ -8,7 +8,18 @@ actions:
   setup.dependencies:
     argv: [mise, run, setup]
   setup.chromium:
-    argv: [mise, exec, --, npx, playwright, install, --only-shell, chromium]
+    argv:
+      [
+        mise,
+        exec,
+        --,
+        npx,
+        playwright,
+        install,
+        --with-deps,
+        --only-shell,
+        chromium,
+      ]
   checks.lint:
     argv: [mise, run, lint]
   checks.application:
