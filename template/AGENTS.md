@@ -10,6 +10,8 @@ provide DATABASE_URL. Docker Compose is for the local development database.
 Keep controllers thin, business logic in services and shared contracts in
 `shared/`. Follow [ADR 0001](docs/architecture/0001-one-typescript-application.md)
 and the [testing policy](docs/testing-policy.md).
+See [ADR 0002](docs/architecture/0002-startup-interface.md) when changing the
+Startup Factory workflow or checks.
 
 Run `npm run lint` and `npm test` before finishing. `npm run format` writes;
 lint only checks. Tests use real HTTP, PostgreSQL and Chromium. Browser flows

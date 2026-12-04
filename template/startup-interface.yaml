@@ -1,0 +1,15 @@
+version: 1
+resources:
+  testing.review-policy:
+    path: docs/testing-policy.md
+actions:
+  setup.runtime:
+    argv: [mise, install]
+  setup.dependencies:
+    argv: [mise, run, setup]
+  setup.chromium:
+    argv: [mise, exec, --, npx, playwright, install, --only-shell, chromium]
+  checks.lint:
+    argv: [mise, run, lint]
+  checks.application:
+    argv: [mise, run, test]

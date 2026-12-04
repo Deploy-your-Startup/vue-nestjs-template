@@ -47,4 +47,6 @@ user_key:
   type: str
   default: ''
 _skip_if_exists:
+  - factory.yaml
+  - startup-interface.yaml
   - deployment/group_vars/*.yml
