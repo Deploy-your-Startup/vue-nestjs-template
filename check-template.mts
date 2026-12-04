@@ -42,6 +42,8 @@ try {
     readFileSync(join(destination, "package.json"), "utf8"),
   ) as { name: string };
   assert.equal(manifest.name, "template-check");
+  assert.match(readFileSync(join(destination, "factory.yaml"), "utf8"), /name: 'template-check Factory'/);
+  assert.match(readFileSync(join(destination, "startup-interface.yaml"), "utf8"), /path: docs\/testing-policy\.md/);
   assert.match(
     readFileSync(join(destination, "frontend/index.html"), "utf8"),
     /Template Check/,
