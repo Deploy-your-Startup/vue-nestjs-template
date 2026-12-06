@@ -42,7 +42,12 @@ try {
     readFileSync(join(destination, "package.json"), "utf8"),
   ) as { name: string };
   assert.equal(manifest.name, "template-check");
-  assert.match(readFileSync(join(destination, "factory.yaml"), "utf8"), /name: 'template-check Factory'/);
+  const playbook = readFileSync(join(destination, "factory.yaml"), "utf8");
+  assert.match(playbook, /name: 'template-check Factory'/);
+  assert.deepEqual([...playbook.matchAll(/^ +uses: (\S+)$/gm)].map(([, uses]) => uses), [
+    "feature.prepare", "sprowi.plan-review", "factory.approval", "sprowi.implement", "sprowi.verify",
+    "sprowi.review", "factory.rework", "factory.handoff", "factory.stop",
+  ]);
   assert.match(readFileSync(join(destination, "startup-interface.yaml"), "utf8"), /path: docs\/testing-policy\.md/);
   assert.match(
     readFileSync(join(destination, "frontend/index.html"), "utf8"),
@@ -64,6 +69,12 @@ try {
   if (!process.argv.includes("--lint-only")) {
     run("npx", ["playwright", "install", "chromium"]);
     run("npm", ["test"]);
+    // GIVEN a passing run, WHEN the Factory looks for the report its interface
+    // names, THEN it finds the tests there and Git ignores the file.
+    const report = /^ +report: (\S+)$/m.exec(readFileSync(join(destination, "startup-interface.yaml"), "utf8"))![1];
+    assert.match(readFileSync(join(destination, report), "utf8"), /<testcase name="/);
+    run("git", ["init", "--quiet"]);
+    run("git", ["check-ignore", "--quiet", report]);
   }
   console.log(
     "Template generation, lint, HTTP integration, restart persistence and browser E2E passed.",

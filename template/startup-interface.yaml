@@ -3,7 +3,7 @@ resources:
   testing.review-policy:
     path: docs/testing-policy.md
 actions:
-  setup.runtime:
+  setup.tools:
     argv: [mise, install]
   setup.dependencies:
     argv: [mise, run, setup]
@@ -22,5 +22,6 @@ actions:
       ]
   checks.lint:
     argv: [mise, run, lint]
-  checks.application:
+  checks.test:
     argv: [mise, run, test]
+    report: test-results/junit.xml
