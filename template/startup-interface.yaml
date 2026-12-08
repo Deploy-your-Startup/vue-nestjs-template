@@ -1,0 +1,27 @@
+version: 1
+resources:
+  testing.review-policy:
+    path: docs/testing-policy.md
+actions:
+  setup.tools:
+    argv: [mise, install]
+  setup.dependencies:
+    argv: [mise, run, setup]
+  setup.chromium:
+    argv:
+      [
+        mise,
+        exec,
+        --,
+        npx,
+        playwright,
+        install,
+        --with-deps,
+        --only-shell,
+        chromium,
+      ]
+  checks.lint:
+    argv: [mise, run, lint]
+  checks.test:
+    argv: [mise, run, test]
+    report: test-results/junit.xml
