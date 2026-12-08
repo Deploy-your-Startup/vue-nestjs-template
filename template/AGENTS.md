@@ -4,6 +4,10 @@ Use Node 24 and TypeScript for application, tooling and tests. Frontend is plain
 Vue 3, Vue Router and CSS. NestJS serves `/api` and the Vite build through
 ServeStaticModule. Keep one application process, origin and image.
 
+Keep browser titles short and descriptive. A product or page name can stand
+alone. When joining parts, prefer a pipe (`|`) with a space on each side.
+Other short separators work too. Avoid en dashes, em dashes and marketing slogans.
+
 Use real PostgreSQL with TypeORM. Schema changes are explicit migrations in
 `backend/migrations`; never use SQLite or `synchronize: true`. Production and CI
 provide DATABASE_URL. Docker Compose is for the local development database.

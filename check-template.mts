@@ -44,7 +44,7 @@ try {
   assert.equal(manifest.name, "template-check");
   assert.match(
     readFileSync(join(destination, "frontend/index.html"), "utf8"),
-    /Template Check/,
+    /<title>Template Check \| Task board<\/title>/,
   );
   assert.match(
     readFileSync(join(destination, "frontend/src/App.vue"), "utf8"),
