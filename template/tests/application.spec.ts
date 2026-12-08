@@ -104,6 +104,8 @@ test('GIVEN the workspace WHEN adding, filtering, shipping, reloading and deleti
   page,
 }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle(/\S/);
+  await expect(page).not.toHaveTitle(/[–—]/u);
   await expect(
     page.getByRole('heading', { name: 'Small steps. Real progress.' }),
   ).toBeVisible();
