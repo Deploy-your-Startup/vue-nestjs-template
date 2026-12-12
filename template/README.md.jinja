@@ -48,3 +48,15 @@ Vault and template updates. No deployment is performed by local setup/tests.
 
 No authentication or analytics is configured. Before public launch add access
 control, reviewed operator/privacy information and verified backups/HTTPS.
+
+## Startup Factory
+
+[`startup-interface.yaml`](startup-interface.yaml) lists the available commands
+and project documents. [`factory.yaml`](factory.yaml) selects them for each
+station in the Hub's feature workflow. The Hub supplies the acceptance policy.
+Copier preserves both files after initial setup.
+
+The verification worker runs lint and the full test suite with Node 24 and
+Chromium. It uses `pg_virtualenv -t` for a disposable PostgreSQL cluster, so
+install PostgreSQL and `postgresql-common` on the worker. No Docker socket is
+needed for verification.

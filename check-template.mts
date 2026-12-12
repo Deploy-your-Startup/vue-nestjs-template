@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -15,7 +15,7 @@ function run(command: string, args: string[], cwd = destination): void {
 }
 
 try {
-  run("uvx", [
+  const render = [
     "--from",
     "copier==9.18.2",
     "copier",
@@ -31,7 +31,37 @@ try {
     "k8s_namespace=template-check",
     import.meta.dirname,
     destination,
-  ]);
+  ];
+  run("uvx", render);
+  const [project, factory] = JSON.parse(
+    execFileSync("uv", [
+      "run", "--with", "pyyaml", "python", "-c",
+      "import json, sys, yaml; print(json.dumps([yaml.safe_load(open(f)) for f in sys.argv[1:]]))",
+      "startup-interface.yaml", "factory.yaml",
+    ], { cwd: destination, encoding: "utf8" }),
+  );
+  assert.equal(project.version, 1);
+  assert.equal(factory.version, 1);
+  assert.equal(factory.extends, "hub");
+  const feature = factory.workflows.feature;
+  assert.equal(feature.acceptance, undefined);
+  const { setup, checks } = feature.stations.verify;
+  assert.deepEqual(setup, ["setup.dependencies", "setup.browser"]);
+  assert.deepEqual(checks, ["checks.lint", "checks.test"]);
+  for (const id of [...setup, ...checks]) {
+    assert.ok(project.actions[id].argv.length > 0);
+  }
+  assert.equal(project.actions["checks.test"].argv[0], "pg_virtualenv");
+  for (const id of feature.stations.specify.inputs) {
+    assert.ok(readFileSync(join(destination, project.resources[id].path), "utf8").trim());
+  }
+  // A second render must preserve the owner's station and command edits.
+  const files = ["startup-interface.yaml", "factory.yaml"];
+  for (const file of files) appendFileSync(join(destination, file), "# owner edit\n");
+  run("uvx", [...render, "--overwrite"]);
+  for (const file of files) {
+    assert.ok(readFileSync(join(destination, file), "utf8").endsWith("# owner edit\n"));
+  }
   run("python3", [join(import.meta.dirname, "tests/deployment_version_check.py"), destination]);
   // GIVEN a rendered deployment, WHEN its locked CLI loads safe-access commands,
   // THEN the credential-protection runtime is present independently of global startup.
@@ -57,6 +87,11 @@ try {
   assert.ok(workflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' }}"));
   // The shared build lives under another owner, so the caller grants what it nests.
   assert.ok(workflow.includes("      id-token: write\n"));
+  // The verifier runs after the Hub commits immutable station results and plans.
+  mkdirSync(join(destination, ".factory/run/stage"), { recursive: true });
+  appendFileSync(join(destination, ".factory/run/stage/result.json"), '{"status":"pass"}');
+  mkdirSync(join(destination, "openspec/changes/factory-run"), { recursive: true });
+  appendFileSync(join(destination, "openspec/changes/factory-run/tasks.md"), "- [ ] Example");
   run("npm", ["ci"]);
   run("npm", ["run", "lint"]);
   if (!process.argv.includes("--lint-only")) {

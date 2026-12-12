@@ -1,0 +1,23 @@
+version: 1
+resources:
+  product.context:
+    path: README.md
+  testing.review-policy:
+    path: docs/testing-policy.md
+actions:
+  setup.dependencies:
+    argv: [mise, run, setup]
+  setup.browser:
+    argv: [mise, exec, --, npx, playwright, install, --only-shell, chromium]
+  checks.lint:
+    argv: [mise, run, lint]
+  checks.test:
+    # node-postgres uses the disposable cluster's PG* settings.
+    argv:
+      - pg_virtualenv
+      - -t
+      - env
+      - TEST_DATABASE_URL=postgresql:///postgres
+      - mise
+      - run
+      - test

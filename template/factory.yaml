@@ -1,0 +1,17 @@
+version: 1
+extends: hub
+workflows:
+  feature:
+    stations:
+      specify:
+        inputs: [product.context, testing.review-policy]
+      plan_review:
+        inputs: [testing.review-policy]
+      verify:
+        setup: [setup.dependencies, setup.browser]
+        checks: [checks.lint, checks.test]
+        step_seconds: 1800
+      review:
+        inputs: [product.context, testing.review-policy]
+      rework:
+        inputs: [testing.review-policy]
