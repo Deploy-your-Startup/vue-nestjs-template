@@ -20,6 +20,9 @@ test('GIVEN development watch mode WHEN a build fails and the source is fixed TH
   const directory = mkdtempSync(join(tmpdir(), 'nest-watch-'));
   const schema = isolatedSchema();
   const excluded = new Set([
+    '.git',
+    '.factory',
+    'deployment', // Includes the CLI virtualenv in rendered template checks.
     'node_modules',
     'dist',
     'data',
