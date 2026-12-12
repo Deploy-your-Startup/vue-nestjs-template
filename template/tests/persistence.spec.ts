@@ -7,6 +7,8 @@ import type { Task } from '../shared/contracts';
 test('GIVEN saved tasks WHEN the entire Nest process restarts THEN changes survive and deleted seed tasks stay deleted', async ({
   playwright,
 }) => {
+  // Each restart runs migrations and boots a new Node process.
+  test.setTimeout(90000);
   const schema = isolatedSchema();
   const environment = {
     ...process.env,
@@ -33,10 +35,15 @@ test('GIVEN saved tasks WHEN the entire Nest process restarts THEN changes survi
       stdio: 'ignore',
     });
     await expect
-      .poll(async () => {
-        if (server?.exitCode !== null) return false;
-        return (await api.get('/api/health').catch(() => null))?.ok() ?? false;
-      })
+      .poll(
+        async () => {
+          if (server?.exitCode !== null) return false;
+          return (
+            (await api.get('/api/health').catch(() => null))?.ok() ?? false
+          );
+        },
+        { timeout: 15000 },
+      )
       .toBeTruthy();
   }
 

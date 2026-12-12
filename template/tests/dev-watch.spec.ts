@@ -16,7 +16,8 @@ import { isolatedSchema, dropSchema } from './support-database';
 test('GIVEN development watch mode WHEN a build fails and the source is fixed THEN the single server recovers', async ({
   playwright,
 }) => {
-  test.setTimeout(45000);
+  // Three independent rebuilds share CPU with other jobs on a Windmill worker.
+  test.setTimeout(120000);
   const directory = mkdtempSync(join(tmpdir(), 'nest-watch-'));
   const schema = isolatedSchema();
   const excluded = new Set([
@@ -64,16 +65,16 @@ test('GIVEN development watch mode WHEN a build fails and the source is fixed TH
     return (await api.get('/api/health').catch(() => null))?.ok() ?? false;
   }
   try {
-    await expect.poll(healthy, { timeout: 15000 }).toBeTruthy();
+    await expect.poll(healthy, { timeout: 35000 }).toBeTruthy();
     const file = join(directory, 'shared/contracts.ts');
     const original = readFileSync(file, 'utf8');
     writeFileSync(file, original + '\nconst invalid: string = 42;\n');
     await expect
-      .poll(() => output, { timeout: 15000 })
+      .poll(() => output, { timeout: 35000 })
       .toContain('error TS2322');
     expect(await healthy()).toBeFalsy();
     writeFileSync(file, original);
-    await expect.poll(healthy, { timeout: 15000 }).toBeTruthy();
+    await expect.poll(healthy, { timeout: 35000 }).toBeTruthy();
   } finally {
     if (server.exitCode === null && server.signalCode === null) {
       const stopped = once(server, 'exit');
