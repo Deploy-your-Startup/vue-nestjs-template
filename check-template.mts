@@ -37,7 +37,7 @@ try {
     execFileSync("uv", [
       "run", "--with", "pyyaml", "python", "-c",
       "import json, sys, yaml; print(json.dumps([yaml.safe_load(open(f)) for f in sys.argv[1:]]))",
-      "startup-interface.yaml", "factory.yaml",
+      "factory-interface.yaml", "factory.yaml",
     ], { cwd: destination, encoding: "utf8" }),
   );
   assert.equal(project.version, 1);
@@ -56,7 +56,7 @@ try {
     assert.ok(readFileSync(join(destination, project.resources[id].path), "utf8").trim());
   }
   // A second render must preserve the owner's station and command edits.
-  const files = ["startup-interface.yaml", "factory.yaml"];
+  const files = ["factory-interface.yaml", "factory.yaml"];
   for (const file of files) appendFileSync(join(destination, file), "# owner edit\n");
   run("uvx", [...render, "--overwrite"]);
   for (const file of files) {
