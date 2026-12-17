@@ -34,3 +34,8 @@ or say that none exists, and wait for the answer before writing the manifest.
 Standard web services keep the template values. On a shared cluster, containers
 without their own limits silently get 1 GiB of memory. The
 `deploy-your-startup` skill has the details.
+
+Changes to expected agent behavior through skills, AGENTS.md, prompts or agent
+workflows need a [behavioral evaluation](docs/testing-policy.md#coding-agent-behavior)
+([ADR 0003](https://github.com/Deploy-your-Startup/cli/blob/main/docs/adr/0003-behavioral-agent-evaluations.md),
+[examples](https://github.com/Deploy-your-Startup/cli/blob/main/evals/README.md)).
