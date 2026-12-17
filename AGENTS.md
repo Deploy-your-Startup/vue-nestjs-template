@@ -12,3 +12,8 @@ Template fixes belong here, not only in generated applications.
 Use feature branches and pull requests for changes, Conventional Commits and
 normal merges. Never deploy, provision, change clusters or publish secrets as
 part of a template check. Local checks do not establish a successful deployment.
+
+Changes to expected agent behavior through skills, AGENTS.md, prompts or agent
+workflows need a [behavioral evaluation](template/docs/testing-policy.md#coding-agent-behavior)
+([ADR 0003](https://github.com/Deploy-your-Startup/cli/blob/main/docs/adr/0003-behavioral-agent-evaluations.md),
+[examples](https://github.com/Deploy-your-Startup/cli/blob/main/evals/README.md)).
