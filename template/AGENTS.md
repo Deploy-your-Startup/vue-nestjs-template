@@ -26,3 +26,11 @@ access control. Localhost is the default bind address. Before public launch,
 review authentication, operator/privacy information, backups, DNS and HTTPS.
 Use the Startup CLI for infrastructure, deployment and secrets. Never deploy
 without owner authorization. Local tests do not prove a production deployment.
+
+Never guess CPU or memory limits. Before adding a workload or changing
+`resources`, ask the owner whether to set limits and how high, always for mail
+servers, databases, search, JVM, AI and media services. Include measured usage
+or say that none exists, and wait for the answer before writing the manifest.
+Standard web services keep the template values. On a shared cluster, containers
+without their own limits silently get 1 GiB of memory. The
+`deploy-your-startup` skill has the details.
