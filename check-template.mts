@@ -42,9 +42,10 @@ try {
   );
   assert.equal(project.version, 1);
   assert.equal(factory.version, 1);
-  assert.equal(factory.extends, "hub");
+  assert.equal(factory.extends, undefined);
   const feature = factory.workflows.feature;
-  assert.equal(feature.acceptance, undefined);
+  assert.equal(feature.acceptance, "plan");
+  assert.equal(feature.stations.publish.kind, "agent");
   const { setup, checks } = feature.stations.verify;
   assert.deepEqual(setup, ["setup.dependencies", "setup.browser"]);
   assert.deepEqual(checks, ["checks.lint", "checks.test"]);
